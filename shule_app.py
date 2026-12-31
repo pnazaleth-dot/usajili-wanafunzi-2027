@@ -118,7 +118,7 @@ if st.session_state.ujumbe:
     st.success(st.session_state.ujumbe)
     st.session_state.ujumbe = ""
 
-t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Mwaka Mpya)", "📋 Majedwali ya Kila Kidato"])
+t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Ufaulu)", "📋 Majedwali ya Kila Kidato"])
 
 with t1:
     with st.form("fomu_mwanafunzi", clear_on_submit=True):
@@ -197,44 +197,85 @@ with t2:
             st.error(f"Hitilafu: {e}")
 
 with t3:
-    st.subheader("🔄 Kupandisha Wanafunzi Vidato (Mwaka Mpya wa Masomo)")
-    st.warning("⚠️ **Muhimu:** Ukibonyeza kitufe hiki, wanafunzi wote watapanda daraja moja mbele: Kidato cha IV watahitimu, Kidato cha III watakuwa cha IV, Kidato cha II watakuwa cha III, na Kidato cha I watakuwa cha II.")
-    
+    st.subheader("🔄 Pandisha Wanafunzi Waliofaulu Kwenda Kidato Kingine")
     if not st.session_state.wanafunzi:
         st.info("Hakuna wanafunzi waliopo shuleni wa kuwapandisha vidato.")
     else:
         df_prev = pd.DataFrame(st.session_state.wanafunzi)
         p1, p2, p3, p4 = st.columns(4)
-        p1.metric("Kidato cha I ➡️ II", len(df_prev[df_prev["Kidato"] == "KIDATO CHA KWANZA"]))
-        p2.metric("Kidato cha II ➡️ III", len(df_prev[df_prev["Kidato"] == "KIDATO CHA PILI"]))
-        p3.metric("Kidato cha III ➡️ IV", len(df_prev[df_prev["Kidato"] == "KIDATO CHA TATU"]))
-        p4.metric("Kidato cha IV ➡️ Wahitimu", len(df_prev[df_prev["Kidato"] == "KIDATO CHA NNE"]))
+        p1.metric("Kidato cha I", len(df_prev[df_prev["Kidato"] == "KIDATO CHA KWANZA"]))
+        p2.metric("Kidato cha II", len(df_prev[df_prev["Kidato"] == "KIDATO CHA PILI"]))
+        p3.metric("Kidato cha III", len(df_prev[df_prev["Kidato"] == "KIDATO CHA TATU"]))
+        p4.metric("Kidato cha IV", len(df_prev[df_prev["Kidato"] == "KIDATO CHA NNE"]))
 
-        thibitisha = st.checkbox("Ndiyo, nimehakiki na niko tayari kupandisha vidato vyote sasa.")
-        if st.button("🚀 Pandisha Vidato Vyote Sasa", type="primary", disabled=not thibitisha, use_container_width=True):
-            wanaoendelea, waliohitimu_wapya = [], []
-            mwaka_hitimu = date.today().year
-            for m in st.session_state.wanafunzi:
-                k = m["Kidato"]
-                if k == "KIDATO CHA KWANZA":
-                    m["Kidato"] = "KIDATO CHA PILI"
-                    wanaoendelea.append(m)
-                elif k == "KIDATO CHA PILI":
-                    m["Kidato"] = "KIDATO CHA TATU"
-                    wanaoendelea.append(m)
-                elif k == "KIDATO CHA TATU":
-                    m["Kidato"] = "KIDATO CHA NNE"
-                    wanaoendelea.append(m)
-                elif k == "KIDATO CHA NNE":
-                    m["Mwaka wa Kuhitimu"] = mwaka_hitimu
-                    waliohitimu_wapya.append(m)
-            
-            st.session_state.wanafunzi = wanaoendelea
-            st.session_state.wahitimu.extend(waliohitimu_wapya)
-            hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
-            hifadhi(st.session_state.wahitimu, F_WAHITIMU)
-            st.session_state.ujumbe = f"🎉 Wanafunzi **{len(wanaoendelea)}** wamepanda vidato, na **{len(waliohitimu_wapya)}** wamehamishiwa kwenye Wahitimu!"
-            st.rerun()
+        st.divider()
+        vid_chanzo = st.selectbox("1️⃣ Chagua Kidato Unachopandisha:", VIDATO_ORODHA, key="sel_pandisha")
+        ramani_panda = {
+            "KIDATO CHA KWANZA": "KIDATO CHA PILI",
+            "KIDATO CHA PILI": "KIDATO CHA TATU",
+            "KIDATO CHA TATU": "KIDATO CHA NNE",
+            "KIDATO CHA NNE": "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA IV)"
+        }
+        vid_lengwa = ramani_panda[vid_chanzo]
+        st.info(f"Wanafunzi watakaowekewa tiki ya kufaulu watapanda kutoka **{vid_chanzo}** ➡️ **{vid_lengwa}**.")
+
+        df_kundi = df_prev[df_prev["Kidato"] == vid_chanzo].copy()
+        if df_kundi.empty:
+            st.warning(f"⚠️ Hakuna wanafunzi kwenye **{vid_chanzo}** kwa sasa.")
+        else:
+            df_kundi.insert(0, "Amefaulu?", True)
+            st.markdown(f"**2️⃣ Hakiki Waliofaulu ({vid_chanzo}):** *(Ondoa tiki kwa ambaye hajafaulu ili akariri darasa)*")
+            df_hariri = st.data_editor(
+                df_kundi,
+                column_config={"Amefaulu?": st.column_config.CheckboxColumn("Amefaulu?", default=True)},
+                disabled=[c for c in df_kundi.columns if c != "Amefaulu?"],
+                use_container_width=True,
+                hide_index=True,
+                key=f"ed_{vid_chanzo}"
+            )
+
+            waliofaulu_ids = set(df_hariri[df_hariri["Amefaulu?"] == True]["Usajili"].tolist())
+            idadi_faulu = len(waliofaulu_ids)
+            idadi_baki = len(df_kundi) - idadi_faulu
+
+            if st.button(f"🚀 Pandisha Waliofaulu ({idadi_faulu}) Kwenda {vid_lengwa}", type="primary", use_container_width=True):
+                if idadi_faulu == 0:
+                    st.error("⚠️ Hakuna mwanafunzi aliyewekewa tiki ya kufaulu!")
+                else:
+                    wanaoendelea, waliohitimu_wapya = [], []
+                    mwaka_hitimu = date.today().year
+                    for m in st.session_state.wanafunzi:
+                        if m["Usajili"] in waliofaulu_ids:
+                            if vid_chanzo == "KIDATO CHA NNE":
+                                m["Mwaka wa Kuhitimu"] = mwaka_hitimu
+                                waliohitimu_wapya.append(m)
+                            else:
+                                m["Kidato"] = vid_lengwa
+                                wanaoendelea.append(m)
+                        else:
+                            wanaoendelea.append(m)
+
+                    st.session_state.wanafunzi = wanaoendelea
+                    st.session_state.wahitimu.extend(waliohitimu_wapya)
+                    hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
+                    hifadhi(st.session_state.wahitimu, F_WAHITIMU)
+                    st.session_state["kidato_kilichopanda"] = vid_lengwa
+                    st.session_state.ujumbe = f"✅ Wanafunzi **{idadi_faulu}** wamepanda kwenda **{vid_lengwa}** (Waliobaki/Kariri: **{idadi_baki}**)!"
+                    st.rerun()
+
+        if "kidato_kilichopanda" in st.session_state:
+            k_mpya = st.session_state["kidato_kilichopanda"]
+            st.markdown(f"### 📋 Jedwali Jipya la {k_mpya} (Baada ya Upandishaji)")
+            if k_mpya == "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA IV)":
+                df_ony = pd.DataFrame(st.session_state.wahitimu)
+                if not df_ony.empty:
+                    onyesha_jedwali_kidato(df_ony, k_mpya, 4)
+            else:
+                df_all_now = pd.DataFrame(st.session_state.wanafunzi)
+                df_ony = df_all_now[df_all_now["Kidato"] == k_mpya] if not df_all_now.empty else pd.DataFrame()
+                if not df_ony.empty:
+                    idx_r = VIDATO_ORODHA.index(k_mpya) if k_mpya in VIDATO_ORODHA else 1
+                    onyesha_jedwali_kidato(df_ony, k_mpya, idx_r)
 
 with t4:
     st.subheader("📋 Majedwali ya Wanafunzi Kwa Kila Kidato")
@@ -249,32 +290,3 @@ with t4:
                 df_wote = df_wote[df_wote.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
             
             for idx, vid in enumerate(VIDATO_ORODHA):
-                df_vid = df_wote[df_wote["Kidato"] == vid]
-                if not df_vid.empty:
-                    onyesha_jedwali_kidato(df_vid, vid, idx)
-
-            with st.expander("✏️ Ondoa Mwanafunzi Mmoja (Aliyehama au Kukosewa)"):
-                df_raw = pd.DataFrame(st.session_state.wanafunzi)
-                ch_m = st.selectbox("Chagua mwanafunzi:", df_raw["Usajili"] + " - " + df_raw["Jina Kamili"] + " (" + df_raw["Kidato"] + ")")
-                if st.button("Ondoa Mwanafunzi Huyu"):
-                    usajili_futa = ch_m.split(" - ")[0]
-                    st.session_state.wanafunzi = [m for m in st.session_state.wanafunzi if m["Usajili"] != usajili_futa]
-                    hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
-                    st.rerun()
-
-            st.download_button(
-                "📗 Pakua Majedwali Yote ya Vidato (Excel)",
-                tengeneza_excel_vidato(pd.DataFrame(st.session_state.wanafunzi)),
-                f"Orodha_Vidato_{date.today().strftime('%Y%m%d')}.xlsx",
-                EXCEL_MIME,
-                type="primary",
-                use_container_width=True
-            )
-
-        if st.session_state.wahitimu:
-            st.divider()
-            df_wah = pd.DataFrame(st.session_state.wahitimu)
-            if tafuta:
-                df_wah = df_wah[df_wah.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
-            if not df_wah.empty:
-                onyesha_jedwali_kidato(df_wah, "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA NNE)", 4)
