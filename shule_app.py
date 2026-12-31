@@ -17,10 +17,12 @@ section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] span, secti
 div.stButton > button, div.stDownloadButton > button, div.stFormSubmitButton > button { background-color: #6A0DAD !important; border: 2px solid #4B0082 !important; font-weight: 900 !important; border-radius: 10px !important; }
 div.stButton > button:hover, div.stDownloadButton > button:hover, div.stFormSubmitButton > button:hover { background-color: #4B0082 !important; }
 div.stButton > button *, div.stDownloadButton > button *, div.stFormSubmitButton > button * { color: #FFFFFF !important; }
-div[data-baseweb="tab-list"] { gap: 8px !important; flex-wrap: wrap !important; margin-bottom: 10px !important; }
-button[data-baseweb="tab"] { background-color: #4B0082 !important; border: 2px solid #6A0DAD !important; border-radius: 10px !important; padding: 10px 16px !important; }
-button[data-baseweb="tab"] * { color: #FFFFFF !important; font-weight: 900 !important; }
-button[data-baseweb="tab"][aria-selected="true"] { background-color: #6A0DAD !important; border: 3px solid #0047AB !important; }
+div[data-baseweb="tab-list"] { gap: 10px !important; flex-wrap: wrap !important; margin-bottom: 14px !important; border-bottom: none !important; }
+button[data-baseweb="tab"] { background-color: #6A0DAD !important; border: 3px solid #4B0082 !important; border-radius: 12px !important; padding: 12px 18px !important; box-shadow: 0 4px 10px rgba(75,0,130,0.28) !important; transition: all 0.2s ease !important; }
+button[data-baseweb="tab"]:hover { background-color: #4B0082 !important; transform: translateY(-2px) !important; }
+button[data-baseweb="tab"] * { color: #FFFFFF !important; font-weight: 900 !important; font-size: 0.95rem !important; }
+button[data-baseweb="tab"][aria-selected="true"] { background-color: #4B0082 !important; border: 3px solid #0047AB !important; box-shadow: 0 6px 14px rgba(0,71,171,0.38) !important; transform: translateY(-2px) !important; }
+div[data-baseweb="tab-highlight"] { display: none !important; }
 </style>""", unsafe_allow_html=True)
 
 F_WANAFUNZI, F_WAHITIMU = "wanafunzi_shule.csv", "wahitimu_shule.csv"
@@ -126,7 +128,7 @@ st.markdown(f'<div class="maelezo-zambarau">✨ {def_shule} | Paul MWASAMBAPA de
 if st.session_state.ujumbe:
     st.success(st.session_state.ujumbe); st.session_state.ujumbe = ""
 
-t1, t2, t3, t4 = st.tabs(["🆕 Sajili Mwanafunzi (Vidato Vyote)", "📤 Pakia Faili (Vidato Vyote)", "🔄 Pandisha Vidato (Ufaulu)", "📋 Majedwali & Usimamizi"])
+t1, t2, t3, t4 = st.tabs(["🆕 Sajili Wanafunzi", "📤 Pakia Faili", "🔄 Pandisha Kidato", "📋 Majedwali & Usimamizi"])
 
 with t1:
     st.markdown("**📝 Sajili Mwanafunzi Mpya (Chagua Kidato na Mkondo)**")
@@ -171,8 +173,8 @@ with t2:
     c_up1.info("Pakia faili la wanafunzi wa **Kidato Chochote (Form I - IV)**. Safu: `Jina Kamili`, `Jinsia`, `Kidato`, `Mkondo Mkuu`, `Fani ya Amali`, `Shule Aliyotoka`, `Namba ya Mzazi`.")
     c_up2.download_button("📄 Pakua Kiolezo", tengeneza_template_vidato(), "Kiolezo_Vidato_Vyote.xlsx", EXCEL_MIME, use_container_width=True)
     u_c1, u_c2 = st.columns(2)
-    vid_default = u_c1.selectbox("Kidato Chaguo-msingi (Kama hakipo kwenye faili):", VIDATO_ORODHA)
-    mk_default = u_c2.selectbox("Mkondo Chaguo-msingi (Kama haupo kwenye faili):", MIKONDO_MIKUU)
+    vid_default = u_c1.selectbox("Kidato Chaguo-msingi:", VIDATO_ORODHA)
+    mk_default = u_c2.selectbox("Mkondo Chaguo-msingi:", MIKONDO_MIKUU)
     f_up = st.file_uploader("Chagua faili la Excel au CSV:", type=["csv", "xlsx"], key=f"up_{st.session_state.u_key}")
     if f_up:
         try:
@@ -185,10 +187,10 @@ with t2:
                 wapya = list()
                 for idx, r in enumerate(df_u.to_dict("records")):
                     v_raw = str(r.get("Kidato", vid_default)).strip().upper() if pd.notna(r.get("Kidato")) else vid_default
-                    if "KWANZA" in v_raw or "1" in v_raw or "ONE" in v_raw or "I" == v_raw: vid_val = "KIDATO CHA KWANZA"
-                    elif "PILI" in v_raw or "2" in v_raw or "TWO" in v_raw or "II" == v_raw: vid_val = "KIDATO CHA PILI"
-                    elif "TATU" in v_raw or "3" in v_raw or "THREE" in v_raw or "III" == v_raw: vid_val = "KIDATO CHA TATU"
-                    elif "NNE" in v_raw or "4" in v_raw or "FOUR" in v_raw or "IV" == v_raw: vid_val = "KIDATO CHA NNE"
+                    if "KWANZA" in v_raw or "1" in v_raw or "ONE" in v_raw or v_raw == "I": vid_val = "KIDATO CHA KWANZA"
+                    elif "PILI" in v_raw or "2" in v_raw or "TWO" in v_raw or v_raw == "II": vid_val = "KIDATO CHA PILI"
+                    elif "TATU" in v_raw or "3" in v_raw or "THREE" in v_raw or v_raw == "III": vid_val = "KIDATO CHA TATU"
+                    elif "NNE" in v_raw or "4" in v_raw or "FOUR" in v_raw or v_raw == "IV": vid_val = "KIDATO CHA NNE"
                     else: vid_val = vid_default
                     mk_raw = str(r.get("Mkondo Mkuu", mk_default)).strip().upper() if pd.notna(r.get("Mkondo Mkuu")) else mk_default
                     mk_val = "MKONDO WA AMALI" if "AMALI" in mk_raw else ("MKONDO WA SANAA" if "SANAA" in mk_raw else ("MKONDO WA SAYANSI" if "SAYANSI" in mk_raw else mk_default))
