@@ -26,6 +26,7 @@ F_PIC, F_PROF = "shule_logo.jpg", "shule_info.csv"
 EXCEL_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 VIDATO_ORODHA = ["KIDATO CHA KWANZA", "KIDATO CHA PILI", "KIDATO CHA TATU", "KIDATO CHA NNE"]
 MIKONDO_MIKUU = ["MKONDO WA SAYANSI", "MKONDO WA AMALI"]
+FANI_AMALI = ["UFUNDI UMEME", "TEHAMA (ICT)", "USHONAJI", "KILIMO & MIFUGO", "UJENZI", "USEREMALA", "UTALII & MAPISHI", "FANI NYINGINE"]
 
 def pakia(f):
     if os.path.exists(f) and os.path.getsize(f) > 0:
@@ -33,8 +34,10 @@ def pakia(f):
             rek = pd.read_csv(f).to_dict("records")
             for r in rek:
                 r.setdefault("Mkondo Mkuu", "MKONDO WA SAYANSI")
-                r.setdefault("Fani / Tahasusi", "SAYANSI YA JUMLA")
-                r.setdefault("Darasa", r.get("Mkondo", "A"))
+                r.setdefault("Fani ya Amali", "-")
+                r.pop("Darasa", None)
+                r.pop("Mkondo", None)
+                r.pop("Fani / Tahasusi", None)
             return rek
         except Exception:
             pass
@@ -75,7 +78,7 @@ def tengeneza_template_f1():
         "Jina Kamili": ["ASHURA JUMA HAMISI", "BARAKA JOSEPH KWEKA"],
         "Jinsia": ["KE", "ME"],
         "Mkondo Mkuu": ["MKONDO WA SAYANSI", "MKONDO WA AMALI"],
-        "Fani / Tahasusi": ["SAYANSI YA JUMLA", "UFUNDI UMEME"],
+        "Fani ya Amali": ["-", "UFUNDI UMEME"],
         "Shule Aliyotoka": ["S/M UHURU", "S/M MAPINDUZI"],
         "Namba ya Mzazi": ["0712000000", "0754000000"]
     })
@@ -135,43 +138,41 @@ with t1:
         jina = a1.text_input("Jina Kamili la Mwanafunzi:", placeholder="Mfano: JUMA BAKARI JUMA")
         jinsia = a2.selectbox("Jinsia:", ["ME", "KE"])
         kidato_chag = a3.selectbox("Kidato Anachoingia:", VIDATO_ORODHA, index=0)
-        b1, b2, b3, b4 = st.columns([1.5, 1, 1.5, 1.5])
         if mkondo_mkuu == "MKONDO WA AMALI":
-            fani = b1.selectbox("Fani ya Amali:", ["UFUNDI UMEME", "TEHAMA (ICT)", "USHONAJI", "KILIMO & MIFUGO", "UJENZI", "USEREMALA", "UTALII & MAPISHI", "FANI NYINGINE"])
+            b1, b2, b3 = st.columns([1.5, 1.5, 1.5])
+            fani = b1.selectbox("Fani ya Amali:", FANI_AMALI)
+            shule_toka = b2.text_input("Shule Aliyotoka:", placeholder="Mfano: S/M MAPINDUZI")
+            mzazi = b3.text_input("Simu ya Mzazi:", placeholder="0712345678")
         else:
-            fani = b1.selectbox("Mchepuo wa Sayansi/Jumla:", ["SAYANSI YA JUMLA", "PCM / PCB / PGM", "EGM / HGE", "SANAA & LUGHA", "BIASHARA"])
-        darasa_mkondo = b2.selectbox("Darasa:", ["A", "B", "C", "D"])
-        shule_toka = b3.text_input("Shule Aliyotoka:", placeholder="Mfano: S/M MAPINDUZI")
-        mzazi = b4.text_input("Simu ya Mzazi:", placeholder="0712345678")
+            fani = "-"
+            b1, b2 = st.columns(2)
+            shule_toka = b1.text_input("Shule Aliyotoka:", placeholder="Mfano: S/M MAPINDUZI")
+            mzazi = b2.text_input("Simu ya Mzazi:", placeholder="0712345678")
         if st.form_submit_button("✅ Sajili Mwanafunzi", type="primary", use_container_width=True):
             if jina.strip():
                 mwaka_huu = date.today().year
                 namba_mpya = f"SHL/{mwaka_huu}/{len(st.session_state.wanafunzi) + len(st.session_state.wahitimu) + 1:03d}"
                 st.session_state.wanafunzi.append({
                     "Usajili": namba_mpya, "Jina Kamili": jina.strip().upper(), "Jinsia": jinsia,
-                    "Kidato": kidato_chag, "Mkondo Mkuu": mkondo_mkuu, "Fani / Tahasusi": fani,
-                    "Darasa": darasa_mkondo, "Shule Aliyotoka": shule_toka.strip().upper() or "-",
+                    "Kidato": kidato_chag, "Mkondo Mkuu": mkondo_mkuu, "Fani ya Amali": fani,
+                    "Shule Aliyotoka": shule_toka.strip().upper() or "-",
                     "Namba ya Mzazi": mzazi.strip() or "-", "Tarehe": date.today().strftime("%d/%m/%Y")
                 })
                 hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
-                st.session_state.ujumbe = f"✅ **{jina.strip().upper()}** amesajiliwa **{kidato_chag}** ({mkondo_mkuu} - {fani})!"
+                st.session_state.ujumbe = f"✅ **{jina.strip().upper()}** amesajiliwa **{kidato_chag}** ({mkondo_mkuu})!"
                 st.rerun()
-            else:
-                st.warning("⚠️ Tafadhali jaza jina kamili la mwanafunzi.")
+            else: st.warning("⚠️ Tafadhali jaza jina kamili la mwanafunzi.")
     if st.session_state.wanafunzi:
         df_wote = pd.DataFrame(st.session_state.wanafunzi)
         st.markdown("### 📋 Wanafunzi Waliosajiliwa (Kwa Kila Kidato)")
         for idx, vid in enumerate(VIDATO_ORODHA):
             df_vid = df_wote[df_wote["Kidato"] == vid]
-            if not df_vid.empty:
-                onyesha_jedwali_kidato(df_vid, vid, idx)
+            if not df_vid.empty: onyesha_jedwali_kidato(df_vid, vid, idx)
 with t2:
     c_up1, c_up2 = st.columns([2.5, 1.5])
-    c_up1.info("Pakia faili la wanafunzi wapya wa **Kidato cha Kwanza**. Safu: `Jina Kamili`, `Jinsia`, `Mkondo Mkuu`, `Fani / Tahasusi`, `Shule Aliyotoka`, `Namba ya Mzazi`.")
+    c_up1.info("Pakia faili la wanafunzi wapya wa **Kidato cha Kwanza**. Safu: `Jina Kamili`, `Jinsia`, `Mkondo Mkuu`, `Fani ya Amali`, `Shule Aliyotoka`, `Namba ya Mzazi`.")
     c_up2.download_button("📄 Pakua Kiolezo", tengeneza_template_f1(), "Kiolezo_Amali_Sayansi.xlsx", EXCEL_MIME, use_container_width=True)
-    u_c1, u_c2 = st.columns(2)
-    mk_default = u_c1.selectbox("Mkondo Chaguo-msingi:", MIKONDO_MIKUU)
-    darasa_up = u_c2.selectbox("Panga Darasa Gani:", ["A", "B", "C", "D"], key="mk_up")
+    mk_default = st.selectbox("Mkondo Chaguo-msingi (Kama haupo kwenye faili):", MIKONDO_MIKUU)
     f_up = st.file_uploader("Chagua faili la Excel au CSV:", type=["csv", "xlsx"], key=f"up_{st.session_state.u_key}")
     if f_up:
         try:
@@ -185,12 +186,11 @@ with t2:
                 for idx, r in enumerate(df_u.to_dict("records")):
                     mk_val = str(r.get("Mkondo Mkuu", mk_default)).strip().upper() if pd.notna(r.get("Mkondo Mkuu")) else mk_default
                     mk_val = "MKONDO WA AMALI" if "AMALI" in mk_val else ("MKONDO WA SAYANSI" if "SAYANSI" in mk_val else mk_default)
+                    fani_val = str(r.get("Fani ya Amali", "-")).strip().upper() if (mk_val == "MKONDO WA AMALI" and pd.notna(r.get("Fani ya Amali"))) else "-"
                     wapya.append({
                         "Usajili": f"SHL/{mwaka_huu}/{chanzo_id + idx:03d}", "Jina Kamili": str(r["Jina Kamili"]).strip().upper(),
                         "Jinsia": str(r.get("Jinsia", "ME")).strip().upper() if pd.notna(r.get("Jinsia")) else "ME",
-                        "Kidato": "KIDATO CHA KWANZA", "Mkondo Mkuu": mk_val,
-                        "Fani / Tahasusi": str(r.get("Fani / Tahasusi", "SAYANSI YA JUMLA")).strip().upper() if pd.notna(r.get("Fani / Tahasusi")) else "SAYANSI YA JUMLA",
-                        "Darasa": darasa_up,
+                        "Kidato": "KIDATO CHA KWANZA", "Mkondo Mkuu": mk_val, "Fani ya Amali": fani_val,
                         "Shule Aliyotoka": str(r.get("Shule Aliyotoka", "-")).strip().upper() if pd.notna(r.get("Shule Aliyotoka")) else "-",
                         "Namba ya Mzazi": str(r.get("Namba ya Mzazi", "-")).strip() if pd.notna(r.get("Namba ya Mzazi")) else "-",
                         "Tarehe": date.today().strftime("%d/%m/%Y")
@@ -261,7 +261,7 @@ with t4:
         chuja_mkondo = f_c2.selectbox("🎯 Chuja Kwa Mkondo:", ["MIKONDO YOTE", "MKONDO WA SAYANSI", "MKONDO WA AMALI"])
         if st.session_state.wanafunzi:
             df_wote = pd.DataFrame(st.session_state.wanafunzi)
-            for col_n, def_v in [("Mkondo Mkuu", "MKONDO WA SAYANSI"), ("Fani / Tahasusi", "SAYANSI YA JUMLA"), ("Darasa", "A")]:
+            for col_n, def_v in [("Mkondo Mkuu", "MKONDO WA SAYANSI"), ("Fani ya Amali", "-")]:
                 if col_n not in df_wote.columns: df_wote[col_n] = def_v
                 else: df_wote[col_n] = df_wote[col_n].fillna(def_v)
             df_onyesha = df_wote.copy()
@@ -278,14 +278,20 @@ with t4:
                 df_hama = df_wote[(df_wote["Kidato"] == vid_hama) & (df_wote["Mkondo Mkuu"] == mk_hama)]
                 if df_hama.empty: st.warning(f"Hakuna wanafunzi katika {vid_hama} ({mk_hama}).")
                 else:
-                    ch_m_hama = st.selectbox("Chagua Mwanafunzi:", df_hama["Usajili"].astype(str) + " - " + df_hama["Jina Kamili"].astype(str) + " (" + df_hama["Fani / Tahasusi"].astype(str) + ")")
-                    hm3, hm4, hm5 = st.columns([1.5, 1.5, 1])
+                    ch_m_hama = st.selectbox("Chagua Mwanafunzi:", df_hama["Usajili"].astype(str) + " - " + df_hama["Jina Kamili"].astype(str))
+                    hm3, hm4 = st.columns(2)
                     mk_mpya = hm3.selectbox("Mkondo Mpya Anaohamia:", MIKONDO_MIKUU, index=1 if mk_hama == "MKONDO WA SAYANSI" else 0, key="mk_mpya")
-                    fani_mpya = hm4.selectbox("Fani Mpya:", ["UFUNDI UMEME", "TEHAMA (ICT)", "USHONAJI", "KILIMO & MIFUGO", "UJENZI", "USEREMALA", "UTALII & MAPISHI", "FANI NYINGINE"] if mk_mpya == "MKONDO WA AMALI" else ["SAYANSI YA JUMLA", "PCM / PCB / PGM", "EGM / HGE", "SANAA & LUGHA", "BIASHARA"], key="fani_mpya")
-                    darasa_jipya = hm5.selectbox("Darasa Jipya:", ["A", "B", "C", "D"], key="darasa_jipya")
+                    fani_mpya = hm4.selectbox("Fani ya Amali:", FANI_AMALI, key="fani_mpya") if mk_mpya == "MKONDO WA AMALI" else "-"
                     if st.button("✅ Thibitisha Kuhama Mkondo", type="primary", use_container_width=True):
                         id_hama = ch_m_hama.split(" - ")[0]
                         for m in st.session_state.wanafunzi:
                             if m["Usajili"] == id_hama:
-                                m["Mkondo Mkuu"], m["Fani / Tahasusi"], m["Darasa"] = mk_mpya, fani_mpya, darasa_jipya
+                                m["Mkondo Mkuu"], m["Fani ya Amali"] = mk_mpya, fani_mpya
                         hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
+                        st.session_state.ujumbe = f"✅ Mwanafunzi **{ch_m_hama.split(' - ')[1]}** amehamishiwa **{mk_mpya}**!"
+                        st.rerun()
+            with st.expander("🗑️ Futa Wanafunzi Waliohama Shule (Kwa Kidato na Mkondo)"):
+                ft1, ft2 = st.columns(2)
+                vid_futa = ft1.selectbox("Chagua Kidato:", VIDATO_ORODHA, key="vid_futa")
+                mk_futa = ft2.selectbox("Chagua Mkondo:", ["MIKONDO YOTE"] + MIKONDO_MIKUU, key="mk_futa")
+                df_futa_list = df_wote[df_wote["Kidato"] == vid_futa].copy()
