@@ -118,7 +118,7 @@ if st.session_state.ujumbe:
     st.success(st.session_state.ujumbe)
     st.session_state.ujumbe = ""
 
-t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Ufaulu)", "📋 Majedwali ya Kila Kidato"])
+t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Ufaulu)", "📋 Majedwali & Usimamizi"])
 
 with t1:
     st.markdown("**📝 Sajili Mwanafunzi Mpya (Chagua Mkondo wa Amali au Sayansi)**")
@@ -164,7 +164,7 @@ with t1:
             if not df_vid.empty: onyesha_jedwali_kidato(df_vid, vid, idx)
 with t2:
     c_up1, c_up2 = st.columns([2.5, 1.5])
-    c_up1.info("Pakia faili la wanafunzi wapya wa **Kidato cha Kwanza**. Safu: `Jina Kamili`, `Jinsia`, `Mkondo Mkuu` (MKONDO WA AMALI au MKONDO WA SAYANSI), `Fani / Tahasusi`, `Shule Aliyotoka`, `Namba ya Mzazi`.")
+    c_up1.info("Pakia faili la wanafunzi wapya wa **Kidato cha Kwanza**. Safu: `Jina Kamili`, `Jinsia`, `Mkondo Mkuu`, `Fani / Tahasusi`, `Shule Aliyotoka`, `Namba ya Mzazi`.")
     c_up2.download_button("📄 Pakua Kiolezo", tengeneza_template_f1(), "Kiolezo_Amali_Sayansi.xlsx", EXCEL_MIME, use_container_width=True)
     u_c1, u_c2 = st.columns(2)
     mk_default = u_c1.selectbox("Mkondo Chaguo-msingi (Kama haupo kwenye faili):", MIKONDO_MIKUU)
@@ -255,7 +255,7 @@ with t3:
                 if not df_ony.empty: onyesha_jedwali_kidato(df_ony, k_mpya, VIDATO_ORODHA.index(k_mpya) if k_mpya in VIDATO_ORODHA else 1)
 
 with t4:
-    st.subheader("📋 Majedwali ya Wanafunzi (Chuja Kwa Kidato na Mkondo)")
+    st.subheader("📋 Majedwali ya Wanafunzi (Chuja, Hamisha Mkondo & Futa Waliohama)")
     if not st.session_state.wanafunzi and not st.session_state.wahitimu: st.info("Bado hakuna taarifa zilizohifadhiwa.")
     else:
         f_c1, f_c2 = st.columns([2, 1.5])
@@ -264,22 +264,29 @@ with t4:
         if st.session_state.wanafunzi:
             df_wote = pd.DataFrame(st.session_state.wanafunzi)
             if "Mkondo Mkuu" not in df_wote.columns: df_wote["Mkondo Mkuu"] = "MKONDO WA SAYANSI"
-            if chuja_mkondo != "MIKONDO YOTE": df_wote = df_wote[df_wote["Mkondo Mkuu"] == chuja_mkondo]
-            if tafuta: df_wote = df_wote[df_wote.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
+            df_onyesha = df_wote.copy()
+            if chuja_mkondo != "MIKONDO YOTE": df_onyesha = df_onyesha[df_onyesha["Mkondo Mkuu"] == chuja_mkondo]
+            if tafuta: df_onyesha = df_onyesha[df_onyesha.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
             for idx, vid in enumerate(VIDATO_ORODHA):
-                df_vid = df_wote[df_wote["Kidato"] == vid]
+                df_vid = df_onyesha[df_onyesha["Kidato"] == vid]
                 if not df_vid.empty: onyesha_jedwali_kidato(df_vid, f"{vid} ({chuja_mkondo})", idx)
-            with st.expander("✏️ Ondoa Mwanafunzi Mmoja"):
-                df_raw = pd.DataFrame(st.session_state.wanafunzi)
-                ch_m = st.selectbox("Chagua mwanafunzi:", df_raw["Usajili"] + " - " + df_raw["Jina Kamili"] + " (" + df_raw["Kidato"] + ")")
-                if st.button("Ondoa Mwanafunzi Huyu"):
-                    usajili_futa = ch_m.split(" - ")[0]
-                    st.session_state.wanafunzi = [m for m in st.session_state.wanafunzi if m["Usajili"] != usajili_futa]
-                    hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
-                    st.rerun()
-            st.download_button("📗 Pakua Majedwali Yote (Excel)", tengeneza_excel_vidato(pd.DataFrame(st.session_state.wanafunzi)), f"Orodha_Amali_Sayansi_{date.today().strftime('%Y%m%d')}.xlsx", EXCEL_MIME, type="primary", use_container_width=True)
-        if st.session_state.wahitimu:
+
             st.divider()
-            df_wah = pd.DataFrame(st.session_state.wahitimu)
-            if tafuta: df_wah = df_wah[df_wah.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
-            if not df_wah.empty: onyesha_jedwali_kidato(df_wah, "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA NNE)", 4)
+            with st.expander("🔄 Hamisha Mwanafunzi Mkondo (Amali ↔ Sayansi)"):
+                hm1, hm2 = st.columns(2)
+                vid_hama = hm1.selectbox("Chagua Kidato:", VIDATO_ORODHA, key="vid_hama")
+                mk_hama = hm2.selectbox("Mkondo Alipo Sasa:", MIKONDO_MIKUU, key="mk_hama")
+                df_hama = df_wote[(df_wote["Kidato"] == vid_hama) & (df_wote["Mkondo Mkuu"] == mk_hama)]
+                if df_hama.empty: st.warning(f"Hakuna wanafunzi katika {vid_hama} ({mk_hama}).")
+                else:
+                    ch_m_hama = st.selectbox("Chagua Mwanafunzi:", df_hama["Usajili"] + " - " + df_hama["Jina Kamili"] + " (" + df_hama["Fani / Tahasusi"] + ")")
+                    hm3, hm4, hm5 = st.columns([1.5, 1.5, 1])
+                    mk_mpya = hm3.selectbox("Mkondo Mpya Anaohamia:", MIKONDO_MIKUU, index=1 if mk_hama == "MKONDO WA SAYANSI" else 0, key="mk_mpya")
+                    fani_mpya = hm4.selectbox("Fani Mpya:", ["UFUNDI UMEME", "TEHAMA (ICT)", "USHONAJI", "KILIMO & MIFUGO", "UJENZI", "USEREMALA", "UTALII & MAPISHI", "FANI NYINGINE"] if mk_mpya == "MKONDO WA AMALI" else ["SAYANSI YA JUMLA", "PCM / PCB / PGM", "EGM / HGE", "SANAA & LUGHA", "BIASHARA"], key="fani_mpya")
+                    darasa_jipya = hm5.selectbox("Darasa Jipya:", ["A", "B", "C", "D"], key="darasa_jipya")
+                    if st.button("✅ Thibitisha Kuhama Mkondo", type="primary", use_container_width=True):
+                        id_hama = ch_m_hama.split(" - ")[0]
+                        for m in st.session_state.wanafunzi:
+                            if m["Usajili"] == id_hama:
+                                m["Mkondo Mkuu"], m["Fani / Tahasusi"], m["Darasa"] = mk_mpya, fani_mpya, darasa_jipya
+                        hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
