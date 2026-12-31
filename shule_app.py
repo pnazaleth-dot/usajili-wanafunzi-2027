@@ -8,7 +8,7 @@ st.set_page_config(page_title="Mfumo wa Usajili na Vidato", page_icon="🎓", la
 
 st.markdown("""<style>
 .block-container { border: 6px solid #0047AB; border-radius: 16px; padding: 2rem 1.8rem !important; margin: 1.5rem auto; background: #FFF; box-shadow: 0 6px 20px rgba(0,71,171,0.18); }
-section[data-testid="stSidebar"] > div:first-child { border: 5px solid #0047AB !important; border-radius: 16px !important; margin: 10px 0 10px 10px !important; padding: 0.8rem !important; background-color: #FFFFFF !important; box-shadow: 0 6px 20px rgba(0,71,171,0.18) !important; }
+section[data-testid="stSidebar"] > div:first-child { border: 5px solid #0047AB !important; border-radius: 16px !important; margin: 10px 0 10px 10px !important; padding: 0.8rem !important; background-color: #FFFFFF !important; box-shadow: 0 6px 20px rgba(0, 71, 171, 0.18) !important; }
 .block-container, .block-container p, .block-container span, .block-container label, .block-container h1, .block-container h2, .block-container h3, .block-container div, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #006400 !important; font-weight: 800 !important; }
 .kichwa-kijani { color: #006400 !important; font-size: 2rem; font-weight: 900 !important; margin-bottom: 0; line-height: 1.2; }
 .maelezo-kijani { color: #008000 !important; font-size: 0.95rem; font-weight: 800 !important; margin: 4px 0 18px 0; }
@@ -43,6 +43,18 @@ def hifadhi_picha_ndogo(file_obj, dest_path):
     if img.mode in ("RGBA", "P"): img = img.convert("RGB")
     img.thumbnail((250, 250))
     img.save(dest_path, format="JPEG", quality=75, optimize=True)
+
+def onyesha_jedwali_kidato(df_k, k_jina, idx):
+    rangi, bg = ("#0047AB", "#F0F5FF") if idx % 2 == 0 else ("#6A0DAD", "#F8F0FF")
+    st.markdown(
+        f'<div style="border:4px solid {rangi};border-radius:12px;padding:12px;background:{bg};margin-bottom:16px;overflow-x:auto;">'
+        f'<div style="color:#006400 !important;font-weight:900;font-size:1.05rem;margin-bottom:8px;">🎓 {k_jina} (Jumla: {len(df_k)} Wanafunzi)</div>'
+        f'<style>.vid-{idx} table{{width:100%;border-collapse:collapse;background:#FFF;font-size:0.88rem;}}'
+        f'.vid-{idx} th{{background-color:{rangi};color:#FFF !important;font-weight:900;padding:8px;text-align:left;}}'
+        f'.vid-{idx} td{{padding:7px 8px;border-bottom:1px solid #E0E0E0;color:#006400 !important;font-weight:800;}}</style>'
+        f'<div class="vid-{idx}">{df_k.to_html(index=False, border=0)}</div></div>',
+        unsafe_allow_html=True
+    )
 
 def tengeneza_excel_vidato(df_w):
     out = io.BytesIO()
@@ -100,13 +112,13 @@ with st.sidebar:
         d4.metric("Wasichana (KE)", len(df_d[df_d["Jinsia"] == "KE"]))
         st.bar_chart(df_d.groupby("Kidato")["Usajili"].count(), height=150)
 
-st.markdown(f'<div class="kichwa-kijani">🎓 Mfumo wa Usajili na Upandishaji Vidato</div>', unsafe_allow_html=True)
+st.markdown('<div class="kichwa-kijani">🎓 Mfumo wa Usajili na Upandishaji Vidato</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="maelezo-kijani">✨ {def_shule} | Paul MWASAMBAPA designer</div>', unsafe_allow_html=True)
 if st.session_state.ujumbe:
     st.success(st.session_state.ujumbe)
     st.session_state.ujumbe = ""
 
-t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Mwaka Mpya)", "📋 Orodha ya Vidato & Wahitimu"])
+t1, t2, t3, t4 = st.tabs(["🆕 Pokea Wanafunzi Wapya", "📤 Pakia Faili (Form One)", "🔄 Pandisha Vidato (Mwaka Mpya)", "📋 Majedwali ya Kila Kidato"])
 
 with t1:
     with st.form("fomu_mwanafunzi", clear_on_submit=True):
@@ -139,6 +151,14 @@ with t1:
                 st.rerun()
             else:
                 st.warning("⚠️ Tafadhali jaza jina kamili la mwanafunzi.")
+
+    if st.session_state.wanafunzi:
+        df_wote = pd.DataFrame(st.session_state.wanafunzi)
+        st.markdown("### 📋 Wanafunzi Waliosajiliwa (Kwa Kila Kidato)")
+        for idx, vid in enumerate(VIDATO_ORODHA):
+            df_vid = df_wote[df_wote["Kidato"] == vid]
+            if not df_vid.empty:
+                onyesha_jedwali_kidato(df_vid, vid, idx)
 
 with t2:
     c_up1, c_up2 = st.columns([2.5, 1.5])
@@ -178,7 +198,7 @@ with t2:
 
 with t3:
     st.subheader("🔄 Kupandisha Wanafunzi Vidato (Mwaka Mpya wa Masomo)")
-    st.warning("⚠️ **Muhimu:** Ukibonyeza kitufe hiki, wanafunzi wote watapanda daraja moja mbele: Kidato cha IV watahitimu, Kidato cha III watakuwa cha IV, Kidato cha II watakuwa cha III, na Kidato cha I watakuwa cha II (ili kuacha nafasi wazi kwa Kidato cha I wapya).")
+    st.warning("⚠️ **Muhimu:** Ukibonyeza kitufe hiki, wanafunzi wote watapanda daraja moja mbele: Kidato cha IV watahitimu, Kidato cha III watakuwa cha IV, Kidato cha II watakuwa cha III, na Kidato cha I watakuwa cha II.")
     
     if not st.session_state.wanafunzi:
         st.info("Hakuna wanafunzi waliopo shuleni wa kuwapandisha vidato.")
@@ -192,8 +212,7 @@ with t3:
 
         thibitisha = st.checkbox("Ndiyo, nimehakiki na niko tayari kupandisha vidato vyote sasa.")
         if st.button("🚀 Pandisha Vidato Vyote Sasa", type="primary", disabled=not thibitisha, use_container_width=True):
-            wanaoendelea = []
-            waliohitimu_wapya = []
+            wanaoendelea, waliohitimu_wapya = [], []
             mwaka_hitimu = date.today().year
             for m in st.session_state.wanafunzi:
                 k = m["Kidato"]
@@ -214,37 +233,48 @@ with t3:
             st.session_state.wahitimu.extend(waliohitimu_wapya)
             hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
             hifadhi(st.session_state.wahitimu, F_WAHITIMU)
-            st.session_state.ujumbe = f"🎉 Hongera! Wanafunzi **{len(wanaoendelea)}** wamepanda vidato, na **{len(waliohitimu_wapya)}** wamehamishiwa kwenye orodha ya Wahitimu!"
+            st.session_state.ujumbe = f"🎉 Wanafunzi **{len(wanaoendelea)}** wamepanda vidato, na **{len(waliohitimu_wapya)}** wamehamishiwa kwenye Wahitimu!"
             st.rerun()
 
 with t4:
-    st.subheader("📋 Orodha ya Wanafunzi Kwa Kila Kidato")
+    st.subheader("📋 Majedwali ya Wanafunzi Kwa Kila Kidato")
     if not st.session_state.wanafunzi and not st.session_state.wahitimu:
         st.info("Bado hakuna taarifa zilizohifadhiwa.")
     else:
-        chaguo_tazama = st.selectbox("Chagua Orodha ya Kutazama:", ["WOTE WALIOPO SHULENI"] + VIDATO_ORODHA + ["🎓 WAHITIMU (WALIOHITIMU KIDATO CHA IV)"])
         tafuta = st.text_input("🔍 Tafuta Mwanafunzi (Jina au Namba ya Usajili):", placeholder="Mfano: JUMA au SHL/2027/001...")
         
-        if chaguo_tazama == "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA IV)":
-            df_show = pd.DataFrame(st.session_state.wahitimu)
-        else:
-            df_show = pd.DataFrame(st.session_state.wanafunzi)
-            if not df_show.empty and chaguo_tazama != "WOTE WALIOPO SHULENI":
-                df_show = df_show[df_show["Kidato"] == chaguo_tazama]
-
-        if df_show.empty:
-            st.warning("Hakuna wanafunzi katika kipengele hiki.")
-        else:
+        if st.session_state.wanafunzi:
+            df_wote = pd.DataFrame(st.session_state.wanafunzi)
             if tafuta:
-                df_show = df_show[df_show.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
-            st.dataframe(df_show, use_container_width=True, hide_index=True)
+                df_wote = df_wote[df_wote.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
+            
+            for idx, vid in enumerate(VIDATO_ORODHA):
+                df_vid = df_wote[df_wote["Kidato"] == vid]
+                if not df_vid.empty:
+                    onyesha_jedwali_kidato(df_vid, vid, idx)
 
-            if not pd.DataFrame(st.session_state.wanafunzi).empty:
-                st.download_button(
-                    "📗 Pakua Orodha ya Wanafunzi Wote (Excel)",
-                    tengeneza_excel_vidato(pd.DataFrame(st.session_state.wanafunzi)),
-                    f"Orodha_Wanafunzi_{date.today().strftime('%Y%m%d')}.xlsx",
-                    EXCEL_MIME,
-                    type="primary",
-                    use_container_width=True
-                )
+            with st.expander("✏️ Ondoa Mwanafunzi Mmoja (Aliyehama au Kukosewa)"):
+                df_raw = pd.DataFrame(st.session_state.wanafunzi)
+                ch_m = st.selectbox("Chagua mwanafunzi:", df_raw["Usajili"] + " - " + df_raw["Jina Kamili"] + " (" + df_raw["Kidato"] + ")")
+                if st.button("Ondoa Mwanafunzi Huyu"):
+                    usajili_futa = ch_m.split(" - ")[0]
+                    st.session_state.wanafunzi = [m for m in st.session_state.wanafunzi if m["Usajili"] != usajili_futa]
+                    hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
+                    st.rerun()
+
+            st.download_button(
+                "📗 Pakua Majedwali Yote ya Vidato (Excel)",
+                tengeneza_excel_vidato(pd.DataFrame(st.session_state.wanafunzi)),
+                f"Orodha_Vidato_{date.today().strftime('%Y%m%d')}.xlsx",
+                EXCEL_MIME,
+                type="primary",
+                use_container_width=True
+            )
+
+        if st.session_state.wahitimu:
+            st.divider()
+            df_wah = pd.DataFrame(st.session_state.wahitimu)
+            if tafuta:
+                df_wah = df_wah[df_wah.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
+            if not df_wah.empty:
+                onyesha_jedwali_kidato(df_wah, "🎓 WAHITIMU (WALIOHITIMU KIDATO CHA NNE)", 4)
