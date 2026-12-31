@@ -9,16 +9,18 @@ st.set_page_config(page_title="Mfumo wa Usajili na Vidato", page_icon="🎓", la
 st.markdown("""<style>
 .block-container { border: 6px solid #0047AB; border-radius: 16px; padding: 2rem 1.8rem !important; margin: 1.5rem auto; background: #FFF; box-shadow: 0 6px 20px rgba(0,71,171,0.18); }
 section[data-testid="stSidebar"] > div:first-child { border: 5px solid #0047AB !important; border-radius: 16px !important; margin: 10px 0 10px 10px !important; padding: 0.8rem !important; background-color: #FFFFFF !important; box-shadow: 0 6px 20px rgba(0, 71, 171, 0.18) !important; }
-.block-container, .block-container p, .block-container span, .block-container label, .block-container h1, .block-container h2, .block-container h3, .block-container div, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #006400 !important; font-weight: 800 !important; }
-.kichwa-kijani { color: #006400 !important; font-size: 2rem; font-weight: 900 !important; margin-bottom: 0; line-height: 1.2; }
-.maelezo-kijani { color: #008000 !important; font-size: 0.95rem; font-weight: 800 !important; margin: 4px 0 18px 0; }
-div.stButton > button, div.stDownloadButton > button, div.stFormSubmitButton > button { font-weight: 900 !important; border-radius: 10px !important; }
+.block-container, .block-container p, .block-container span, .block-container label, .block-container h1, .block-container h2, .block-container h3, .block-container div,
+section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] span, section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] div,
+[data-testid="stMetricValue"], [data-testid="stMetricLabel"] { color: #4B0082 !important; font-weight: 800 !important; }
+.kichwa-zambarau { color: #4B0082 !important; font-size: 2rem; font-weight: 900 !important; margin-bottom: 0; line-height: 1.2; }
+.maelezo-zambarau { color: #6A0DAD !important; font-size: 0.95rem; font-weight: 800 !important; margin: 4px 0 18px 0; }
+div.stButton > button, div.stDownloadButton > button, div.stFormSubmitButton > button { background-color: #6A0DAD !important; border: 2px solid #4B0082 !important; font-weight: 900 !important; border-radius: 10px !important; }
+div.stButton > button:hover, div.stDownloadButton > button:hover, div.stFormSubmitButton > button:hover { background-color: #4B0082 !important; }
 div.stButton > button *, div.stDownloadButton > button *, div.stFormSubmitButton > button * { color: #FFFFFF !important; }
-div.stButton > button[kind="secondary"] *, div.stDownloadButton > button[kind="secondary"] * { color: #006400 !important; }
 div[data-baseweb="tab-list"] { gap: 8px !important; flex-wrap: wrap !important; margin-bottom: 10px !important; }
-button[data-baseweb="tab"] { background-color: #111111 !important; border: 2px solid #000000 !important; border-radius: 10px !important; padding: 10px 16px !important; }
+button[data-baseweb="tab"] { background-color: #4B0082 !important; border: 2px solid #6A0DAD !important; border-radius: 10px !important; padding: 10px 16px !important; }
 button[data-baseweb="tab"] * { color: #FFFFFF !important; font-weight: 900 !important; }
-button[data-baseweb="tab"][aria-selected="true"] { background-color: #000000 !important; border: 3px solid #008000 !important; }
+button[data-baseweb="tab"][aria-selected="true"] { background-color: #6A0DAD !important; border: 3px solid #0047AB !important; }
 </style>""", unsafe_allow_html=True)
 
 F_WANAFUNZI, F_WAHITIMU = "wanafunzi_shule.csv", "wahitimu_shule.csv"
@@ -56,8 +58,8 @@ def hifadhi_picha_ndogo(file_obj, dest_path):
     img.save(dest_path, format="JPEG", quality=75, optimize=True)
 
 def onyesha_jedwali_kidato(df_k, k_jina, idx):
-    rangi, bg = ("#0047AB", "#F0F5FF") if idx % 2 == 0 else ("#6A0DAD", "#F8F0FF")
-    st.markdown(f'<div style="border:4px solid {rangi};border-radius:12px;padding:12px;background:{bg};margin-bottom:16px;overflow-x:auto;"><div style="color:#006400 !important;font-weight:900;font-size:1.05rem;margin-bottom:8px;">🎓 {k_jina} (Jumla: {len(df_k)} Wanafunzi)</div><style>.vid-{idx} table{{width:100%;border-collapse:collapse;background:#FFF;font-size:0.88rem;}}.vid-{idx} th{{background-color:{rangi};color:#FFF !important;font-weight:900;padding:8px;text-align:left;}}.vid-{idx} td{{padding:7px 8px;border-bottom:1px solid #E0E0E0;color:#006400 !important;font-weight:800;}}</style><div class="vid-{idx}">{df_k.to_html(index=False, border=0)}</div></div>', unsafe_allow_html=True)
+    rangi, bg = ("#6A0DAD", "#F8F0FF") if idx % 2 == 0 else ("#0047AB", "#F0F5FF")
+    st.markdown(f'<div style="border:4px solid {rangi};border-radius:12px;padding:12px;background:{bg};margin-bottom:16px;overflow-x:auto;"><div style="color:#4B0082 !important;font-weight:900;font-size:1.05rem;margin-bottom:8px;">🎓 {k_jina} (Jumla: {len(df_k)} Wanafunzi)</div><style>.vid-{idx} table{{width:100%;border-collapse:collapse;background:#FFF;font-size:0.88rem;}}.vid-{idx} th{{background-color:{rangi};color:#FFF !important;font-weight:900;padding:8px;text-align:left;}}.vid-{idx} td{{padding:7px 8px;border-bottom:1px solid #E0E0E0;color:#4B0082 !important;font-weight:800;}}</style><div class="vid-{idx}">{df_k.to_html(index=False, border=0)}</div></div>', unsafe_allow_html=True)
 
 def tengeneza_excel_vidato(df_w):
     out = io.BytesIO()
@@ -91,13 +93,13 @@ with st.sidebar:
     prof_data = pakia(F_PROF)
     def_shule = prof_data[0].get("Shule", "SHULE YA SEKONDARI") if prof_data else "SHULE YA SEKONDARI"
     def_ms = prof_data[0].get("Msimamizi", "Paul MWASAMBAPA") if prof_data else "Paul MWASAMBAPA"
-    st.markdown('<div style="border:2px solid #0047AB;border-radius:10px;padding:8px;background:#F0F5FF;margin-bottom:8px;text-align:center;"><span style="color:#0047AB !important;font-weight:900;">🏫 WASIFU WA SHULE</span></div>', unsafe_allow_html=True)
+    st.markdown('<div style="border:2px solid #6A0DAD;border-radius:10px;padding:8px;background:#F8F0FF;margin-bottom:8px;text-align:center;"><span style="color:#4B0082 !important;font-weight:900;">🏫 WASIFU WA SHULE</span></div>', unsafe_allow_html=True)
     c_p1, c_p2 = st.columns([1, 2])
     with c_p1:
         if os.path.exists(F_PIC): st.image(F_PIC, width=65)
-        else: st.markdown('<div style="width:58px;height:58px;border-radius:50%;background:#0047AB;color:#FFF !important;border:2px solid #006400;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🏫</div>', unsafe_allow_html=True)
+        else: st.markdown('<div style="width:58px;height:58px;border-radius:50%;background:#6A0DAD;color:#FFF !important;border:2px solid #0047AB;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🏫</div>', unsafe_allow_html=True)
     with c_p2:
-        st.markdown(f"<div style='font-size:0.85rem;line-height:1.2;'><b>{def_shule}</b><br><span style='font-size:0.76rem;color:#008000;'>{def_ms}</span></div>", unsafe_allow_html=True)
+        st.markdown(f"<div style='font-size:0.85rem;line-height:1.2;color:#4B0082;'><b>{def_shule}</b><br><span style='font-size:0.76rem;color:#6A0DAD;'>{def_ms}</span></div>", unsafe_allow_html=True)
     with st.expander("✏️ Badili Nembo / Taarifa"):
         p_up = st.file_uploader("Pakia Nembo:", type=["png", "jpg", "jpeg"], key="shule_pic")
         if p_up:
@@ -121,8 +123,8 @@ with st.sidebar:
         d4.metric("🛠️ Amali", len(df_d[df_d["Mkondo Mkuu"] == "MKONDO WA AMALI"]))
         st.bar_chart(df_d.groupby("Kidato")["Usajili"].count(), height=150)
 
-st.markdown('<div class="kichwa-kijani">🎓 Mfumo wa Usajili (Mkondo wa Amali & Sayansi)</div>', unsafe_allow_html=True)
-st.markdown(f'<div class="maelezo-kijani">✨ {def_shule} | Paul MWASAMBAPA designer</div>', unsafe_allow_html=True)
+st.markdown('<div class="kichwa-zambarau">🎓 Mfumo wa Usajili (Mkondo wa Amali & Sayansi)</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="maelezo-zambarau">✨ {def_shule} | Paul MWASAMBAPA designer</div>', unsafe_allow_html=True)
 
 if st.session_state.ujumbe:
     st.success(st.session_state.ujumbe)
