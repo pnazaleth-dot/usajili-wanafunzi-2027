@@ -29,8 +29,15 @@ MIKONDO_MIKUU = ["MKONDO WA SAYANSI", "MKONDO WA AMALI"]
 
 def pakia(f):
     if os.path.exists(f) and os.path.getsize(f) > 0:
-        try: return pd.read_csv(f).to_dict("records")
-        except Exception: pass
+        try:
+            rek = pd.read_csv(f).to_dict("records")
+            for r in rek:
+                r.setdefault("Mkondo Mkuu", "MKONDO WA SAYANSI")
+                r.setdefault("Fani / Tahasusi", "SAYANSI YA JUMLA")
+                r.setdefault("Darasa", r.get("Mkondo", "A"))
+            return rek
+        except Exception:
+            pass
     return []
 
 def hifadhi(d, f):
@@ -79,8 +86,8 @@ for k_st, d_val in [("wanafunzi", pakia(F_WANAFUNZI)), ("wahitimu", pakia(F_WAHI
     if k_st not in st.session_state: st.session_state[k_st] = d_val
 with st.sidebar:
     prof_data = pakia(F_PROF)
-    def_shule = prof_data[0]["Shule"] if prof_data else "SHULE YA SEKONDARI"
-    def_ms = prof_data[0]["Msimamizi"] if prof_data else "Paul MWASAMBAPA"
+    def_shule = prof_data[0].get("Shule", "SHULE YA SEKONDARI") if prof_data else "SHULE YA SEKONDARI"
+    def_ms = prof_data[0].get("Msimamizi", "Paul MWASAMBAPA") if prof_data else "Paul MWASAMBAPA"
     st.markdown('<div style="border:2px solid #0047AB;border-radius:10px;padding:8px;background:#F0F5FF;margin-bottom:8px;text-align:center;"><span style="color:#0047AB !important;font-weight:900;">🏫 WASIFU WA SHULE</span></div>', unsafe_allow_html=True)
     c_p1, c_p2 = st.columns([1, 2])
     with c_p1:
@@ -190,7 +197,7 @@ with t2:
                         "Jinsia": str(r.get("Jinsia", "ME")).strip().upper() if pd.notna(r.get("Jinsia")) else "ME",
                         "Kidato": "KIDATO CHA KWANZA",
                         "Mkondo Mkuu": mk_val,
-                        "Fani / Tahasusi": str(r.get("Fani / Tahasusi", "-")).strip().upper() if pd.notna(r.get("Fani / Tahasusi")) else "-",
+                        "Fani / Tahasusi": str(r.get("Fani / Tahasusi", "SAYANSI YA JUMLA")).strip().upper() if pd.notna(r.get("Fani / Tahasusi")) else "SAYANSI YA JUMLA",
                         "Darasa": darasa_up,
                         "Shule Aliyotoka": str(r.get("Shule Aliyotoka", "-")).strip().upper() if pd.notna(r.get("Shule Aliyotoka")) else "-",
                         "Namba ya Mzazi": str(r.get("Namba ya Mzazi", "-")).strip() if pd.notna(r.get("Namba ya Mzazi")) else "-",
@@ -263,7 +270,9 @@ with t4:
         chuja_mkondo = f_c2.selectbox("🎯 Chuja Kwa Mkondo:", ["MIKONDO YOTE", "MKONDO WA SAYANSI", "MKONDO WA AMALI"])
         if st.session_state.wanafunzi:
             df_wote = pd.DataFrame(st.session_state.wanafunzi)
-            if "Mkondo Mkuu" not in df_wote.columns: df_wote["Mkondo Mkuu"] = "MKONDO WA SAYANSI"
+            for col_n, def_v in [("Mkondo Mkuu", "MKONDO WA SAYANSI"), ("Fani / Tahasusi", "SAYANSI YA JUMLA"), ("Darasa", "A")]:
+                if col_n not in df_wote.columns: df_wote[col_n] = def_v
+                else: df_wote[col_n] = df_wote[col_n].fillna(def_v)
             df_onyesha = df_wote.copy()
             if chuja_mkondo != "MIKONDO YOTE": df_onyesha = df_onyesha[df_onyesha["Mkondo Mkuu"] == chuja_mkondo]
             if tafuta: df_onyesha = df_onyesha[df_onyesha.apply(lambda r: r.astype(str).str.contains(tafuta, case=False, regex=False, na=False).any(), axis=1)]
@@ -279,7 +288,7 @@ with t4:
                 df_hama = df_wote[(df_wote["Kidato"] == vid_hama) & (df_wote["Mkondo Mkuu"] == mk_hama)]
                 if df_hama.empty: st.warning(f"Hakuna wanafunzi katika {vid_hama} ({mk_hama}).")
                 else:
-                    ch_m_hama = st.selectbox("Chagua Mwanafunzi:", df_hama["Usajili"] + " - " + df_hama["Jina Kamili"] + " (" + df_hama["Fani / Tahasusi"] + ")")
+                    ch_m_hama = st.selectbox("Chagua Mwanafunzi:", df_hama["Usajili"].astype(str) + " - " + df_hama["Jina Kamili"].astype(str) + " (" + df_hama["Fani / Tahasusi"].astype(str) + ")")
                     hm3, hm4, hm5 = st.columns([1.5, 1.5, 1])
                     mk_mpya = hm3.selectbox("Mkondo Mpya Anaohamia:", MIKONDO_MIKUU, index=1 if mk_hama == "MKONDO WA SAYANSI" else 0, key="mk_mpya")
                     fani_mpya = hm4.selectbox("Fani Mpya:", ["UFUNDI UMEME", "TEHAMA (ICT)", "USHONAJI", "KILIMO & MIFUGO", "UJENZI", "USEREMALA", "UTALII & MAPISHI", "FANI NYINGINE"] if mk_mpya == "MKONDO WA AMALI" else ["SAYANSI YA JUMLA", "PCM / PCB / PGM", "EGM / HGE", "SANAA & LUGHA", "BIASHARA"], key="fani_mpya")
@@ -287,6 +296,3 @@ with t4:
                     if st.button("✅ Thibitisha Kuhama Mkondo", type="primary", use_container_width=True):
                         id_hama = ch_m_hama.split(" - ")[0]
                         for m in st.session_state.wanafunzi:
-                            if m["Usajili"] == id_hama:
-                                m["Mkondo Mkuu"], m["Fani / Tahasusi"], m["Darasa"] = mk_mpya, fani_mpya, darasa_jipya
-                        hifadhi(st.session_state.wanafunzi, F_WANAFUNZI)
